@@ -1,0 +1,6 @@
+{
+  "name": "Accountant Pro",
+  "description": "Personal accounting office for managing multiple Egyptian companies and clients.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

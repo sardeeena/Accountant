@@ -1,0 +1,640 @@
+{
+  "formatVersion": 1,
+  "database": {
+    "version": 3,
+    "identityHash": "226be237a35ff6f12418bb26ca2313dc",
+    "entities": [
+      {
+        "tableName": "owner_profile",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `display_name` TEXT NOT NULL, `email` TEXT, `firm_name` TEXT, `pin_salt` TEXT NOT NULL, `pin_hash` TEXT NOT NULL, `biometric_enabled` INTEGER NOT NULL, `auto_lock_timeout_minutes` INTEGER NOT NULL, `created_at_epoch_millis` INTEGER NOT NULL, `updated_at_epoch_millis` INTEGER NOT NULL, PRIMARY KEY(`id`))",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "displayName",
+            "columnName": "display_name",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "email",
+            "columnName": "email",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "firmName",
+            "columnName": "firm_name",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "pinSalt",
+            "columnName": "pin_salt",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "pinHash",
+            "columnName": "pin_hash",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "biometricEnabled",
+            "columnName": "biometric_enabled",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "autoLockTimeoutMinutes",
+            "columnName": "auto_lock_timeout_minutes",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "createdAtEpochMillis",
+            "columnName": "created_at_epoch_millis",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "updatedAtEpochMillis",
+            "columnName": "updated_at_epoch_millis",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "id"
+          ]
+        }
+      },
+      {
+        "tableName": "companies",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `code` TEXT NOT NULL, `name` TEXT NOT NULL, `display_name` TEXT NOT NULL, `name_ar` TEXT, `legal_entity_type` TEXT NOT NULL, `tax_registration_number` TEXT, `vat_registration_number` TEXT, `commercial_registration_number` TEXT, `tax_office` TEXT, `business_activity` TEXT, `business_address` TEXT, `contact_email` TEXT, `contact_phone` TEXT, `base_currency_code` TEXT NOT NULL, `fiscal_year_start_month` INTEGER NOT NULL, `fiscal_year_start_day` INTEGER NOT NULL, `fiscal_year_end_month` INTEGER NOT NULL, `fiscal_year_end_day` INTEGER NOT NULL, `notes` TEXT, `is_active` INTEGER NOT NULL, `is_archived` INTEGER NOT NULL, `archived_at_epoch_millis` INTEGER, `created_at_epoch_millis` INTEGER NOT NULL, `updated_at_epoch_millis` INTEGER NOT NULL, PRIMARY KEY(`id`))",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "code",
+            "columnName": "code",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "name",
+            "columnName": "name",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "displayName",
+            "columnName": "display_name",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "nameAr",
+            "columnName": "name_ar",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "legalEntityType",
+            "columnName": "legal_entity_type",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "taxRegistrationNumber",
+            "columnName": "tax_registration_number",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "vatRegistrationNumber",
+            "columnName": "vat_registration_number",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "commercialRegistrationNumber",
+            "columnName": "commercial_registration_number",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "taxOffice",
+            "columnName": "tax_office",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "businessActivity",
+            "columnName": "business_activity",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "businessAddress",
+            "columnName": "business_address",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "contactEmail",
+            "columnName": "contact_email",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "contactPhone",
+            "columnName": "contact_phone",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "baseCurrencyCode",
+            "columnName": "base_currency_code",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "fiscalYearStartMonth",
+            "columnName": "fiscal_year_start_month",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "fiscalYearStartDay",
+            "columnName": "fiscal_year_start_day",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "fiscalYearEndMonth",
+            "columnName": "fiscal_year_end_month",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "fiscalYearEndDay",
+            "columnName": "fiscal_year_end_day",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "notes",
+            "columnName": "notes",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "isActive",
+            "columnName": "is_active",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "isArchived",
+            "columnName": "is_archived",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "archivedAtEpochMillis",
+            "columnName": "archived_at_epoch_millis",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "createdAtEpochMillis",
+            "columnName": "created_at_epoch_millis",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "updatedAtEpochMillis",
+            "columnName": "updated_at_epoch_millis",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_companies_code",
+            "unique": true,
+            "columnNames": [
+              "code"
+            ],
+            "orders": [],
+            "createSql": "CREATE UNIQUE INDEX IF NOT EXISTS `index_companies_code` ON `${TABLE_NAME}` (`code`)"
+          },
+          {
+            "name": "index_companies_tax_registration_number",
+            "unique": false,
+            "columnNames": [
+              "tax_registration_number"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_companies_tax_registration_number` ON `${TABLE_NAME}` (`tax_registration_number`)"
+          },
+          {
+            "name": "index_companies_is_active_is_archived",
+            "unique": false,
+            "columnNames": [
+              "is_active",
+              "is_archived"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_companies_is_active_is_archived` ON `${TABLE_NAME}` (`is_active`, `is_archived`)"
+          }
+        ]
+      },
+      {
+        "tableName": "company_settings",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`company_id` TEXT NOT NULL, `accounting_standard` TEXT NOT NULL, `vat_registered` INTEGER NOT NULL, `e_invoice_enabled` INTEGER NOT NULL, `e_receipt_enabled` INTEGER NOT NULL, `decimal_precision` INTEGER NOT NULL, `lock_period_before_epoch_millis` INTEGER, `updated_at_epoch_millis` INTEGER NOT NULL, PRIMARY KEY(`company_id`), FOREIGN KEY(`company_id`) REFERENCES `companies`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )",
+        "fields": [
+          {
+            "fieldPath": "companyId",
+            "columnName": "company_id",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "accountingStandard",
+            "columnName": "accounting_standard",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "vatRegistered",
+            "columnName": "vat_registered",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "eInvoiceEnabled",
+            "columnName": "e_invoice_enabled",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "eReceiptEnabled",
+            "columnName": "e_receipt_enabled",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "decimalPrecision",
+            "columnName": "decimal_precision",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "lockPeriodBeforeEpochMillis",
+            "columnName": "lock_period_before_epoch_millis",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "updatedAtEpochMillis",
+            "columnName": "updated_at_epoch_millis",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "company_id"
+          ]
+        },
+        "foreignKeys": [
+          {
+            "table": "companies",
+            "onDelete": "CASCADE",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "company_id"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          }
+        ]
+      },
+      {
+        "tableName": "audit_logs",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `company_id` TEXT, `actor` TEXT NOT NULL, `action` TEXT NOT NULL, `entity_type` TEXT NOT NULL, `entity_id` TEXT, `summary` TEXT NOT NULL, `timestamp_epoch_millis` INTEGER NOT NULL)",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "companyId",
+            "columnName": "company_id",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "actor",
+            "columnName": "actor",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "action",
+            "columnName": "action",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "entityType",
+            "columnName": "entity_type",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "entityId",
+            "columnName": "entity_id",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "summary",
+            "columnName": "summary",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "timestampEpochMillis",
+            "columnName": "timestamp_epoch_millis",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_audit_logs_company_id",
+            "unique": false,
+            "columnNames": [
+              "company_id"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_audit_logs_company_id` ON `${TABLE_NAME}` (`company_id`)"
+          },
+          {
+            "name": "index_audit_logs_timestamp_epoch_millis",
+            "unique": false,
+            "columnNames": [
+              "timestamp_epoch_millis"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_audit_logs_timestamp_epoch_millis` ON `${TABLE_NAME}` (`timestamp_epoch_millis`)"
+          }
+        ]
+      },
+      {
+        "tableName": "accounting_periods",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `company_id` TEXT NOT NULL, `fiscal_year_label` TEXT NOT NULL, `period_name` TEXT NOT NULL, `start_date_epoch_day` INTEGER NOT NULL, `end_date_epoch_day` INTEGER NOT NULL, `status` TEXT NOT NULL, `notes` TEXT, `created_at_epoch_millis` INTEGER NOT NULL, `updated_at_epoch_millis` INTEGER NOT NULL, PRIMARY KEY(`id`), FOREIGN KEY(`company_id`) REFERENCES `companies`(`id`) ON UPDATE NO ACTION ON DELETE RESTRICT )",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "companyId",
+            "columnName": "company_id",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "fiscalYearLabel",
+            "columnName": "fiscal_year_label",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "periodName",
+            "columnName": "period_name",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "startDateEpochDay",
+            "columnName": "start_date_epoch_day",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "endDateEpochDay",
+            "columnName": "end_date_epoch_day",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "status",
+            "columnName": "status",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "notes",
+            "columnName": "notes",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "createdAtEpochMillis",
+            "columnName": "created_at_epoch_millis",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "updatedAtEpochMillis",
+            "columnName": "updated_at_epoch_millis",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_accounting_periods_company_id",
+            "unique": false,
+            "columnNames": [
+              "company_id"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_accounting_periods_company_id` ON `${TABLE_NAME}` (`company_id`)"
+          },
+          {
+            "name": "index_accounting_periods_company_id_period_name",
+            "unique": true,
+            "columnNames": [
+              "company_id",
+              "period_name"
+            ],
+            "orders": [],
+            "createSql": "CREATE UNIQUE INDEX IF NOT EXISTS `index_accounting_periods_company_id_period_name` ON `${TABLE_NAME}` (`company_id`, `period_name`)"
+          },
+          {
+            "name": "index_accounting_periods_company_id_start_date_epoch_day_end_date_epoch_day",
+            "unique": false,
+            "columnNames": [
+              "company_id",
+              "start_date_epoch_day",
+              "end_date_epoch_day"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_accounting_periods_company_id_start_date_epoch_day_end_date_epoch_day` ON `${TABLE_NAME}` (`company_id`, `start_date_epoch_day`, `end_date_epoch_day`)"
+          }
+        ],
+        "foreignKeys": [
+          {
+            "table": "companies",
+            "onDelete": "RESTRICT",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "company_id"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          }
+        ]
+      },
+      {
+        "tableName": "tax_profiles",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`company_id` TEXT NOT NULL, `vat_registration_status` TEXT NOT NULL, `vat_registration_number` TEXT, `taxpayer_classification` TEXT NOT NULL, `income_tax_classification` TEXT NOT NULL, `payroll_tax_applicable` INTEGER NOT NULL, `withholding_tax_applicable` INTEGER NOT NULL, `e_invoice_applicable` INTEGER NOT NULL, `e_receipt_applicable` INTEGER NOT NULL, `tax_registration_number` TEXT, `tax_office_code` TEXT, `tax_file_number` TEXT, `verification_status` TEXT NOT NULL, `notes` TEXT, `updated_at_epoch_millis` INTEGER NOT NULL, PRIMARY KEY(`company_id`), FOREIGN KEY(`company_id`) REFERENCES `companies`(`id`) ON UPDATE NO ACTION ON DELETE RESTRICT )",
+        "fields": [
+          {
+            "fieldPath": "companyId",
+            "columnName": "company_id",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "vatRegistrationStatus",
+            "columnName": "vat_registration_status",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "vatRegistrationNumber",
+            "columnName": "vat_registration_number",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "taxpayerClassification",
+            "columnName": "taxpayer_classification",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "incomeTaxClassification",
+            "columnName": "income_tax_classification",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "payrollTaxApplicable",
+            "columnName": "payroll_tax_applicable",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "withholdingTaxApplicable",
+            "columnName": "withholding_tax_applicable",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "eInvoiceApplicable",
+            "columnName": "e_invoice_applicable",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "eReceiptApplicable",
+            "columnName": "e_receipt_applicable",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "taxRegistrationNumber",
+            "columnName": "tax_registration_number",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "taxOfficeCode",
+            "columnName": "tax_office_code",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "taxFileNumber",
+            "columnName": "tax_file_number",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "verificationStatus",
+            "columnName": "verification_status",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "notes",
+            "columnName": "notes",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "updatedAtEpochMillis",
+            "columnName": "updated_at_epoch_millis",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "company_id"
+          ]
+        },
+        "foreignKeys": [
+          {
+            "table": "companies",
+            "onDelete": "RESTRICT",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "company_id"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          }
+        ]
+      }
+    ],
+    "setupQueries": [
+      "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '226be237a35ff6f12418bb26ca2313dc')"
+    ]
+  }
+}

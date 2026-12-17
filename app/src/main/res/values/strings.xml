@@ -1,0 +1,30 @@
+<resources>
+    <string name="app_name">Accountant Pro</string>
+    <string name="app_tagline">Egyptian Accounting Office</string>
+
+    <!-- Navigation -->
+    <string name="nav_overview">Overview</string>
+    <string name="nav_workspaces">Workspaces</string>
+    <string name="nav_modules">Modules</string>
+    <string name="nav_security">Office &amp; Security</string>
+
+    <!-- Auth -->
+    <string name="auth_setup_title">Initialize Accountant Office</string>
+    <string name="auth_setup_subtitle">Set up single-owner access for your private Egyptian accounting workspace.</string>
+    <string name="auth_unlock_title">Unlock Accountant Pro</string>
+    <string name="auth_unlock_subtitle">Verify your owner PIN or biometrics to access client workspaces.</string>
+    <string name="auth_pin_label">Owner PIN (6+ digits)</string>
+    <string name="auth_pin_confirm_label">Confirm Owner PIN</string>
+    <string name="auth_display_name_label">Accountant Name</string>
+    <string name="auth_firm_name_label">Practice / Office Name (Optional)</string>
+    <string name="auth_email_label">Office Email (Optional)</string>
+    <string name="auth_unlock_button">Unlock Workspace</string>
+    <string name="auth_biometric_button">Use Biometrics</string>
+    <string name="auth_create_owner_button">Create Owner Profile</string>
+    <string name="auth_lock_action">Lock Workspace</string>
+
+    <!-- Dashboard & Foundation -->
+    <string name="dashboard_no_workspace">No Client Workspace Selected</string>
+    <string name="dashboard_m1_foundation_badge">M1 Foundation Active</string>
+    <string name="security_verify_db">Verify Database Integrity</string>
+</resources>

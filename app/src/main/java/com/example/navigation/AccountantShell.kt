@@ -24,11 +24,13 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Apps
+import androidx.compose.material.icons.filled.Book
 import androidx.compose.material.icons.filled.Business
 import androidx.compose.material.icons.filled.Dashboard
 import androidx.compose.material.icons.filled.Security
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.Apps
+import androidx.compose.material.icons.outlined.Book
 import androidx.compose.material.icons.outlined.Business
 import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.Dashboard
@@ -81,6 +83,20 @@ import com.example.core.design.BadgeTone
 import com.example.core.design.LedgerCard
 import com.example.core.design.StatusBadge
 import com.example.di.AppContainer
+import com.example.feature.accounting.AccountingHubScreen
+import com.example.feature.accounting.AccountingHubViewModel
+import com.example.feature.accounting.ChartOfAccountsScreen
+import com.example.feature.accounting.ChartOfAccountsViewModel
+import com.example.feature.accounting.GeneralLedgerScreen
+import com.example.feature.accounting.GeneralLedgerViewModel
+import com.example.feature.accounting.JournalDetailScreen
+import com.example.feature.accounting.JournalDetailViewModel
+import com.example.feature.accounting.JournalEditorScreen
+import com.example.feature.accounting.JournalEditorViewModel
+import com.example.feature.accounting.JournalListScreen
+import com.example.feature.accounting.JournalListViewModel
+import com.example.feature.accounting.TrialBalanceScreen
+import com.example.feature.accounting.TrialBalanceViewModel
 import com.example.feature.dashboard.DashboardScreen
 import com.example.feature.dashboard.DashboardViewModel
 import com.example.feature.modules.ModulesHubScreen
@@ -117,6 +133,13 @@ private val topLevelDestinations = listOf(
         testTag = "nav_tab_workspaces",
     ),
     TopLevelDestination(
+        route = AccountantRoute.Accounting,
+        labelRes = R.string.nav_accounting,
+        selectedIcon = Icons.Filled.Book,
+        unselectedIcon = Icons.Outlined.Book,
+        testTag = "nav_tab_accounting",
+    ),
+    TopLevelDestination(
         route = AccountantRoute.Modules,
         labelRes = R.string.nav_modules,
         selectedIcon = Icons.Filled.Apps,
@@ -148,10 +171,18 @@ fun AccountantShell(
             authRepository = container.ownerAuthRepository,
             companyRepository = container.companyRepository,
             auditRepository = container.auditRepository,
+            reportService = container.accountingReportService,
         ),
     )
     val workspaceViewModel: WorkspaceViewModel = viewModel(
         factory = WorkspaceViewModel.Factory(container.companyRepository),
+    )
+    val accountingHubViewModel: AccountingHubViewModel = viewModel(
+        factory = AccountingHubViewModel.Factory(
+            companyRepository = container.companyRepository,
+            chartRepository = container.chartOfAccountsRepository,
+            journalRepository = container.journalRepository,
+        ),
     )
     val securityViewModel: SecurityViewModel = viewModel(
         factory = SecurityViewModel.Factory(
@@ -162,6 +193,7 @@ fun AccountantShell(
 
     val dashboardState by dashboardViewModel.uiState.collectAsStateWithLifecycle()
     val workspaceState by workspaceViewModel.uiState.collectAsStateWithLifecycle()
+    val accountingHubState by accountingHubViewModel.uiState.collectAsStateWithLifecycle()
     val securityState by securityViewModel.uiState.collectAsStateWithLifecycle()
 
     var showSwitcherSheet by remember { mutableStateOf(false) }
@@ -342,6 +374,7 @@ fun AccountantShell(
                             DashboardScreen(
                                 uiState = dashboardState,
                                 onNavigateToWorkspaces = { navigateTopLevel(AccountantRoute.Workspaces) },
+                                onNavigateToAccounting = { navigateTopLevel(AccountantRoute.Accounting) },
                                 onCreateCompany = { navController.navigate(AccountantRoute.CompanyCreate) },
                                 onOpenWorkspaceDetail = { id ->
                                     navController.navigate(AccountantRoute.CompanyDetail(id))
@@ -364,6 +397,31 @@ fun AccountantShell(
                                 onArchiveCompany = workspaceViewModel::archiveCompany,
                                 onRestoreCompany = workspaceViewModel::restoreCompany,
                                 onClearFeedback = workspaceViewModel::clearFeedback,
+                            )
+                        }
+                        composable<AccountantRoute.Accounting> {
+                            AccountingHubScreen(
+                                uiState = accountingHubState,
+                                onOpenChartOfAccounts = { cid ->
+                                    navController.navigate(AccountantRoute.ChartOfAccounts(cid))
+                                },
+                                onOpenJournals = { cid ->
+                                    navController.navigate(AccountantRoute.JournalList(cid))
+                                },
+                                onCreateJournal = { cid ->
+                                    navController.navigate(AccountantRoute.JournalEditor(cid, null))
+                                },
+                                onOpenGeneralLedger = { cid ->
+                                    navController.navigate(AccountantRoute.GeneralLedger(cid, null))
+                                },
+                                onOpenTrialBalance = { cid ->
+                                    navController.navigate(AccountantRoute.TrialBalance(cid))
+                                },
+                                onOpenCompanyPeriods = { cid ->
+                                    navController.navigate(AccountantRoute.CompanyDetail(cid))
+                                },
+                                onSwitchWorkspace = { showSwitcherSheet = true },
+                                onCreateCompany = { navController.navigate(AccountantRoute.CompanyCreate) },
                             )
                         }
                         composable<AccountantRoute.Modules> {
@@ -425,6 +483,8 @@ fun AccountantShell(
                                 factory = CompanyDetailViewModel.Factory(
                                     companyId = route.companyId,
                                     companyRepository = container.companyRepository,
+                                    postingEngine = container.accountingPostingEngine,
+                                    journalRepository = container.journalRepository,
                                     auditRepository = container.auditRepository,
                                 ),
                             )
@@ -440,9 +500,192 @@ fun AccountantShell(
                                 onRestoreCompany = detailVm::restoreCompany,
                                 onAttemptDelete = detailVm::attemptDelete,
                                 onCreatePeriod = detailVm::createPeriod,
-                                onTogglePeriodStatus = detailVm::togglePeriodStatus,
+                                onClosePeriod = detailVm::closePeriod,
+                                onReopenPeriod = detailVm::reopenPeriod,
                                 onSaveTaxProfile = detailVm::saveTaxProfile,
+                                onOpenChartOfAccounts = {
+                                    navController.navigate(AccountantRoute.ChartOfAccounts(route.companyId))
+                                },
+                                onOpenJournals = {
+                                    navController.navigate(AccountantRoute.JournalList(route.companyId))
+                                },
+                                onOpenTrialBalance = {
+                                    navController.navigate(AccountantRoute.TrialBalance(route.companyId))
+                                },
                                 onClearFeedback = detailVm::clearFeedback,
+                            )
+                        }
+                        composable<AccountantRoute.ChartOfAccounts> { entry ->
+                            val route = entry.toRoute<AccountantRoute.ChartOfAccounts>()
+                            val coaVm: ChartOfAccountsViewModel = viewModel(
+                                key = "coa_${route.companyId}",
+                                factory = ChartOfAccountsViewModel.Factory(
+                                    companyId = route.companyId,
+                                    companyRepository = container.companyRepository,
+                                    chartRepository = container.chartOfAccountsRepository,
+                                ),
+                            )
+                            val coaState by coaVm.uiState.collectAsStateWithLifecycle()
+                            ChartOfAccountsScreen(
+                                uiState = coaState,
+                                onNavigateBack = { navController.popBackStack() },
+                                onSearchQueryChanged = coaVm::onSearchQueryChanged,
+                                onTypeFilterChanged = coaVm::onTypeFilterChanged,
+                                onIncludeInactiveChanged = coaVm::onIncludeInactiveChanged,
+                                onInitializeStarterChart = coaVm::initializeStarterChart,
+                                onSaveAccount = coaVm::saveAccount,
+                                onSetAccountActive = coaVm::setAccountActive,
+                                onDeleteAccount = coaVm::deleteAccount,
+                                onOpenGeneralLedger = { accountId ->
+                                    navController.navigate(AccountantRoute.GeneralLedger(route.companyId, accountId))
+                                },
+                                onClearFeedback = coaVm::clearFeedback,
+                            )
+                        }
+                        composable<AccountantRoute.JournalList> { entry ->
+                            val route = entry.toRoute<AccountantRoute.JournalList>()
+                            val listVm: JournalListViewModel = viewModel(
+                                key = "jlist_${route.companyId}",
+                                factory = JournalListViewModel.Factory(
+                                    companyId = route.companyId,
+                                    companyRepository = container.companyRepository,
+                                    journalRepository = container.journalRepository,
+                                ),
+                            )
+                            val listState by listVm.uiState.collectAsStateWithLifecycle()
+                            JournalListScreen(
+                                uiState = listState,
+                                onNavigateBack = { navController.popBackStack() },
+                                onSearchQueryChanged = listVm::onSearchQueryChanged,
+                                onStatusFilterChanged = listVm::onStatusFilterChanged,
+                                onCreateJournal = {
+                                    navController.navigate(AccountantRoute.JournalEditor(route.companyId, null))
+                                },
+                                onOpenDraft = { journalId ->
+                                    navController.navigate(AccountantRoute.JournalEditor(route.companyId, journalId))
+                                },
+                                onOpenDetail = { journalId ->
+                                    navController.navigate(AccountantRoute.JournalDetail(route.companyId, journalId))
+                                },
+                            )
+                        }
+                        composable<AccountantRoute.JournalEditor> { entry ->
+                            val route = entry.toRoute<AccountantRoute.JournalEditor>()
+                            val editorVm: JournalEditorViewModel = viewModel(
+                                key = "jedit_${route.companyId}_${route.journalId ?: "new"}",
+                                factory = JournalEditorViewModel.Factory(
+                                    companyId = route.companyId,
+                                    journalId = route.journalId,
+                                    companyRepository = container.companyRepository,
+                                    chartRepository = container.chartOfAccountsRepository,
+                                    journalRepository = container.journalRepository,
+                                    postingEngine = container.accountingPostingEngine,
+                                ),
+                            )
+                            val editorState by editorVm.uiState.collectAsStateWithLifecycle()
+                            JournalEditorScreen(
+                                uiState = editorState,
+                                onNavigateBack = { navController.popBackStack() },
+                                onPeriodSelected = editorVm::onPeriodSelected,
+                                onDateChanged = editorVm::onDateChanged,
+                                onDescriptionChanged = editorVm::onDescriptionChanged,
+                                onReferenceChanged = editorVm::onReferenceChanged,
+                                onSourceTypeChanged = editorVm::onSourceTypeChanged,
+                                onAddLine = editorVm::addLine,
+                                onRemoveLine = editorVm::removeLine,
+                                onUpdateLineAccount = editorVm::updateLineAccount,
+                                onUpdateLineDescription = editorVm::updateLineDescription,
+                                onUpdateLineDebit = editorVm::updateLineDebit,
+                                onUpdateLineCredit = editorVm::updateLineCredit,
+                                onValidate = editorVm::validateCurrentDraft,
+                                onSaveDraft = editorVm::saveDraft,
+                                onPostJournal = editorVm::saveAndPost,
+                                onDeleteDraft = editorVm::deleteDraft,
+                                onClearFeedback = editorVm::clearFeedback,
+                                onPostedSuccess = { postedId ->
+                                    navController.navigate(AccountantRoute.JournalDetail(route.companyId, postedId)) {
+                                        popUpTo(AccountantRoute.JournalEditor(route.companyId, route.journalId)) {
+                                            inclusive = true
+                                        }
+                                    }
+                                },
+                            )
+                        }
+                        composable<AccountantRoute.JournalDetail> { entry ->
+                            val route = entry.toRoute<AccountantRoute.JournalDetail>()
+                            val detailVm: JournalDetailViewModel = viewModel(
+                                key = "jdetail_${route.companyId}_${route.journalId}",
+                                factory = JournalDetailViewModel.Factory(
+                                    companyId = route.companyId,
+                                    journalId = route.journalId,
+                                    companyRepository = container.companyRepository,
+                                    chartRepository = container.chartOfAccountsRepository,
+                                    journalRepository = container.journalRepository,
+                                    postingEngine = container.accountingPostingEngine,
+                                ),
+                            )
+                            val detailState by detailVm.uiState.collectAsStateWithLifecycle()
+                            JournalDetailScreen(
+                                uiState = detailState,
+                                onNavigateBack = { navController.popBackStack() },
+                                onOpenEditor = { jid ->
+                                    navController.navigate(AccountantRoute.JournalEditor(route.companyId, jid))
+                                },
+                                onOpenLinkedJournal = { linkedId ->
+                                    navController.navigate(AccountantRoute.JournalDetail(route.companyId, linkedId))
+                                },
+                                onOpenGeneralLedger = { accountId ->
+                                    navController.navigate(AccountantRoute.GeneralLedger(route.companyId, accountId))
+                                },
+                                onReverseEntry = detailVm::reverseEntry,
+                                onClearFeedback = detailVm::clearFeedback,
+                            )
+                        }
+                        composable<AccountantRoute.GeneralLedger> { entry ->
+                            val route = entry.toRoute<AccountantRoute.GeneralLedger>()
+                            val glVm: GeneralLedgerViewModel = viewModel(
+                                key = "gl_${route.companyId}_${route.accountId ?: "all"}",
+                                factory = GeneralLedgerViewModel.Factory(
+                                    companyId = route.companyId,
+                                    initialAccountId = route.accountId,
+                                    companyRepository = container.companyRepository,
+                                    chartRepository = container.chartOfAccountsRepository,
+                                    reportService = container.accountingReportService,
+                                ),
+                            )
+                            val glState by glVm.uiState.collectAsStateWithLifecycle()
+                            GeneralLedgerScreen(
+                                uiState = glState,
+                                onNavigateBack = { navController.popBackStack() },
+                                onAccountSelected = glVm::onAccountSelected,
+                                onPeriodSelected = glVm::onPeriodSelected,
+                                onDateRangeChanged = glVm::onDateRangeChanged,
+                                onStatusFilterChanged = glVm::onStatusFilterChanged,
+                                onOpenJournalDetail = { journalId ->
+                                    navController.navigate(AccountantRoute.JournalDetail(route.companyId, journalId))
+                                },
+                            )
+                        }
+                        composable<AccountantRoute.TrialBalance> { entry ->
+                            val route = entry.toRoute<AccountantRoute.TrialBalance>()
+                            val tbVm: TrialBalanceViewModel = viewModel(
+                                key = "tb_${route.companyId}",
+                                factory = TrialBalanceViewModel.Factory(
+                                    companyId = route.companyId,
+                                    companyRepository = container.companyRepository,
+                                    reportService = container.accountingReportService,
+                                ),
+                            )
+                            val tbState by tbVm.uiState.collectAsStateWithLifecycle()
+                            TrialBalanceScreen(
+                                uiState = tbState,
+                                onNavigateBack = { navController.popBackStack() },
+                                onPeriodSelected = tbVm::onPeriodSelected,
+                                onDateRangeChanged = tbVm::onDateRangeChanged,
+                                onIncludeZeroChanged = tbVm::onIncludeZeroChanged,
+                                onOpenAccountLedger = { accountId ->
+                                    navController.navigate(AccountantRoute.GeneralLedger(route.companyId, accountId))
+                                },
                             )
                         }
                     }

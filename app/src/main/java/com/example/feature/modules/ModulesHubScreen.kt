@@ -69,8 +69,8 @@ fun ModulesHubScreen(modifier: Modifier = Modifier) {
                 id = "m2_companies",
                 title = "Multi-Company Management",
                 milestone = "Milestone M2",
-                statusBadge = "Next Up (M2)",
-                tone = BadgeTone.Accent,
+                statusBadge = "Active (M2)",
+                tone = BadgeTone.Success,
                 summary = "Create isolated Egyptian client workspaces, configure fiscal years, TRN/CR details, and switch contexts.",
                 icon = Icons.Outlined.Business,
                 deliverables = listOf(
@@ -83,14 +83,14 @@ fun ModulesHubScreen(modifier: Modifier = Modifier) {
                 id = "m3_accounting",
                 title = "Double-Entry Accounting Engine",
                 milestone = "Milestone M3",
-                statusBadge = "Planned M3",
-                tone = BadgeTone.Neutral,
-                summary = "EAS Chart of Accounts, balanced journals, general ledger, trial balance, reversals, and period closing.",
+                statusBadge = "Active (M3)",
+                tone = BadgeTone.Success,
+                summary = "Per-company Chart of Accounts, balanced journals, general ledger, trial balance, reversals, and period closing.",
                 icon = Icons.Outlined.Book,
                 deliverables = listOf(
-                    "Mandatory debits == credits validation",
+                    "Mandatory debits == credits validation & atomic posting",
                     "Immutable posted entries with traceable reversals",
-                    "Opening balances, accruals, and cost centers",
+                    "General Ledger, Trial Balance & period close controls",
                 ),
             ),
             OfficeModuleSpec(
@@ -190,7 +190,7 @@ fun ModulesHubScreen(modifier: Modifier = Modifier) {
         item {
             SectionHeader(
                 title = "Office Modules Roadmap",
-                subtitle = "M1 foundation is active; tap any module to inspect its planned architecture",
+                subtitle = "M1–M3 are active; tap any module to inspect its deliverables",
             )
             Spacer(modifier = Modifier.height(4.dp))
         }

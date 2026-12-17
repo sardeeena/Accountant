@@ -5,8 +5,12 @@ import com.example.core.database.AccountantDatabase
 import com.example.core.database.DatabaseIntegrityChecker
 import com.example.core.security.AndroidKeyStoreCipher
 import com.example.core.security.SecurityPreferencesStore
+import com.example.data.AccountingPostingEngine
+import com.example.data.AccountingReportService
 import com.example.data.AuditRepository
+import com.example.data.ChartOfAccountsRepository
 import com.example.data.CompanyRepository
+import com.example.data.JournalRepository
 import com.example.data.OwnerAuthRepository
 
 class AppContainer(context: Context) {
@@ -40,6 +44,50 @@ class AppContainer(context: Context) {
             auditLogDao = database.auditLogDao(),
             auditRepository = auditRepository,
             securityStore = securityPreferencesStore,
+        )
+    }
+
+    val chartOfAccountsRepository: ChartOfAccountsRepository by lazy {
+        ChartOfAccountsRepository(
+            database = database,
+            companyDao = database.companyDao(),
+            chartDao = database.chartOfAccountDao(),
+            journalDao = database.journalDao(),
+            accountingAuditDao = database.accountingAuditAndClosureDao(),
+            auditRepository = auditRepository,
+        )
+    }
+
+    val accountingPostingEngine: AccountingPostingEngine by lazy {
+        AccountingPostingEngine(
+            database = database,
+            companyDao = database.companyDao(),
+            periodDao = database.accountingPeriodDao(),
+            chartDao = database.chartOfAccountDao(),
+            journalDao = database.journalDao(),
+            accountingAuditDao = database.accountingAuditAndClosureDao(),
+            auditRepository = auditRepository,
+        )
+    }
+
+    val journalRepository: JournalRepository by lazy {
+        JournalRepository(
+            database = database,
+            companyDao = database.companyDao(),
+            periodDao = database.accountingPeriodDao(),
+            chartDao = database.chartOfAccountDao(),
+            journalDao = database.journalDao(),
+            accountingAuditDao = database.accountingAuditAndClosureDao(),
+            auditRepository = auditRepository,
+        )
+    }
+
+    val accountingReportService: AccountingReportService by lazy {
+        AccountingReportService(
+            companyDao = database.companyDao(),
+            periodDao = database.accountingPeriodDao(),
+            chartDao = database.chartOfAccountDao(),
+            journalDao = database.journalDao(),
         )
     }
 

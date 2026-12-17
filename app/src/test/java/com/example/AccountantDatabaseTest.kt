@@ -360,6 +360,225 @@ class AccountantDatabaseTest {
         helper.close()
     }
 
+    @Test
+    fun `migration 3 to 4 preserves all M1 and M2 records and creates M3 double-entry tables`() {
+        val helperFactory = FrameworkSQLiteOpenHelperFactory()
+        val config = SupportSQLiteOpenHelper.Configuration.builder(context)
+            .name(null)
+            .callback(
+                object : SupportSQLiteOpenHelper.Callback(3) {
+                    override fun onCreate(db: SupportSQLiteDatabase) {
+                        db.execSQL(
+                            """
+                            CREATE TABLE owner_profile (
+                                id TEXT NOT NULL PRIMARY KEY,
+                                display_name TEXT NOT NULL,
+                                email TEXT,
+                                firm_name TEXT,
+                                pin_salt TEXT NOT NULL,
+                                pin_hash TEXT NOT NULL,
+                                biometric_enabled INTEGER NOT NULL,
+                                auto_lock_timeout_minutes INTEGER NOT NULL,
+                                created_at_epoch_millis INTEGER NOT NULL,
+                                updated_at_epoch_millis INTEGER NOT NULL
+                            )
+                            """.trimIndent(),
+                        )
+                        db.execSQL(
+                            """
+                            CREATE TABLE companies (
+                                id TEXT NOT NULL PRIMARY KEY,
+                                code TEXT NOT NULL,
+                                name TEXT NOT NULL,
+                                display_name TEXT NOT NULL,
+                                name_ar TEXT,
+                                legal_entity_type TEXT NOT NULL,
+                                tax_registration_number TEXT,
+                                vat_registration_number TEXT,
+                                commercial_registration_number TEXT,
+                                tax_office TEXT,
+                                business_activity TEXT,
+                                business_address TEXT,
+                                contact_email TEXT,
+                                contact_phone TEXT,
+                                base_currency_code TEXT NOT NULL,
+                                fiscal_year_start_month INTEGER NOT NULL,
+                                fiscal_year_start_day INTEGER NOT NULL,
+                                fiscal_year_end_month INTEGER NOT NULL,
+                                fiscal_year_end_day INTEGER NOT NULL,
+                                notes TEXT,
+                                is_active INTEGER NOT NULL,
+                                is_archived INTEGER NOT NULL,
+                                archived_at_epoch_millis INTEGER,
+                                created_at_epoch_millis INTEGER NOT NULL,
+                                updated_at_epoch_millis INTEGER NOT NULL
+                            )
+                            """.trimIndent(),
+                        )
+                        db.execSQL("CREATE UNIQUE INDEX index_companies_code ON companies(code)")
+                        db.execSQL(
+                            """
+                            CREATE TABLE company_settings (
+                                company_id TEXT NOT NULL PRIMARY KEY,
+                                accounting_standard TEXT NOT NULL,
+                                vat_registered INTEGER NOT NULL,
+                                e_invoice_enabled INTEGER NOT NULL,
+                                e_receipt_enabled INTEGER NOT NULL,
+                                decimal_precision INTEGER NOT NULL,
+                                lock_period_before_epoch_millis INTEGER,
+                                updated_at_epoch_millis INTEGER NOT NULL,
+                                FOREIGN KEY(company_id) REFERENCES companies(id) ON DELETE RESTRICT
+                            )
+                            """.trimIndent(),
+                        )
+                        db.execSQL(
+                            """
+                            CREATE TABLE audit_logs (
+                                id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+                                company_id TEXT,
+                                actor TEXT NOT NULL,
+                                action TEXT NOT NULL,
+                                entity_type TEXT NOT NULL,
+                                entity_id TEXT,
+                                summary TEXT NOT NULL,
+                                timestamp_epoch_millis INTEGER NOT NULL
+                            )
+                            """.trimIndent(),
+                        )
+                        db.execSQL(
+                            """
+                            CREATE TABLE accounting_periods (
+                                id TEXT NOT NULL PRIMARY KEY,
+                                company_id TEXT NOT NULL,
+                                fiscal_year_label TEXT NOT NULL,
+                                period_name TEXT NOT NULL,
+                                start_date_epoch_day INTEGER NOT NULL,
+                                end_date_epoch_day INTEGER NOT NULL,
+                                status TEXT NOT NULL,
+                                notes TEXT,
+                                created_at_epoch_millis INTEGER NOT NULL,
+                                updated_at_epoch_millis INTEGER NOT NULL,
+                                FOREIGN KEY(company_id) REFERENCES companies(id) ON DELETE RESTRICT
+                            )
+                            """.trimIndent(),
+                        )
+                        db.execSQL(
+                            """
+                            CREATE TABLE tax_profiles (
+                                company_id TEXT NOT NULL PRIMARY KEY,
+                                vat_registration_status TEXT NOT NULL,
+                                vat_registration_number TEXT,
+                                taxpayer_classification TEXT NOT NULL,
+                                income_tax_classification TEXT NOT NULL,
+                                payroll_tax_applicable INTEGER NOT NULL,
+                                withholding_tax_applicable INTEGER NOT NULL,
+                                e_invoice_applicable INTEGER NOT NULL,
+                                e_receipt_applicable INTEGER NOT NULL,
+                                tax_registration_number TEXT,
+                                tax_office_code TEXT,
+                                tax_file_number TEXT,
+                                verification_status TEXT NOT NULL,
+                                notes TEXT,
+                                updated_at_epoch_millis INTEGER NOT NULL,
+                                FOREIGN KEY(company_id) REFERENCES companies(id) ON DELETE RESTRICT
+                            )
+                            """.trimIndent(),
+                        )
+
+                        db.execSQL(
+                            """
+                            INSERT INTO owner_profile VALUES
+                            ('owner_primary', 'Karim Nabil', 'karim@eg.com', 'Nabil CPA', 's3', 'h3', 0, 5, 1000, 1000)
+                            """.trimIndent(),
+                        )
+                        db.execSQL(
+                            """
+                            INSERT INTO companies VALUES
+                            ('c-v3', 'GIZA01', 'Giza Logistics SAE', 'Giza Logistics', NULL, 'JOINT_STOCK_COMPANY', '333444555', NULL, '88776', 'Giza 2', 'Logistics', 'Giza', NULL, NULL, 'EGP', 1, 1, 12, 31, 'M2 Note', 1, 0, NULL, 2000, 2000)
+                            """.trimIndent(),
+                        )
+                        db.execSQL(
+                            """
+                            INSERT INTO company_settings VALUES
+                            ('c-v3', 'EAS', 1, 1, 0, 2, NULL, 2000)
+                            """.trimIndent(),
+                        )
+                        db.execSQL(
+                            """
+                            INSERT INTO accounting_periods VALUES
+                            ('p-v3', 'c-v3', 'FY 2026', 'FY 2026', 20454, 20818, 'OPEN', NULL, 2000, 2000)
+                            """.trimIndent(),
+                        )
+                        db.execSQL(
+                            """
+                            INSERT INTO tax_profiles VALUES
+                            ('c-v3', 'REGISTERED', '333444555', 'SME', 'CORPORATE', 1, 1, 1, 0, '333444555', 'GZ2', 'TF1', 'INFORMATION_ENTERED', NULL, 2000)
+                            """.trimIndent(),
+                        )
+                        db.execSQL(
+                            """
+                            INSERT INTO audit_logs (company_id, actor, action, entity_type, entity_id, summary, timestamp_epoch_millis) VALUES
+                            ('c-v3', 'OWNER', 'COMPANY_CREATED', 'COMPANY', 'c-v3', 'Created in v3 schema', 2000)
+                            """.trimIndent(),
+                        )
+                    }
+
+                    override fun onUpgrade(db: SupportSQLiteDatabase, oldVersion: Int, newVersion: Int) = Unit
+                },
+            )
+            .build()
+
+        val helper = helperFactory.create(config)
+        val rawDb = helper.writableDatabase
+        AccountantMigrations.MIGRATION_3_4.migrate(rawDb)
+
+        rawDb.query("SELECT display_name, firm_name FROM owner_profile WHERE id = 'owner_primary'").use { c ->
+            assertTrue(c.moveToFirst())
+            assertEquals("Karim Nabil", c.getString(0))
+            assertEquals("Nabil CPA", c.getString(1))
+        }
+        rawDb.query("SELECT code, display_name, tax_registration_number FROM companies WHERE id = 'c-v3'").use { c ->
+            assertTrue(c.moveToFirst())
+            assertEquals("GIZA01", c.getString(0))
+            assertEquals("Giza Logistics", c.getString(1))
+            assertEquals("333444555", c.getString(2))
+        }
+        rawDb.query("SELECT decimal_precision FROM company_settings WHERE company_id = 'c-v3'").use { c ->
+            assertTrue(c.moveToFirst())
+            assertEquals(2, c.getInt(0))
+        }
+        rawDb.query("SELECT period_name, status FROM accounting_periods WHERE id = 'p-v3'").use { c ->
+            assertTrue(c.moveToFirst())
+            assertEquals("FY 2026", c.getString(0))
+            assertEquals("OPEN", c.getString(1))
+        }
+        rawDb.query("SELECT tax_file_number, verification_status FROM tax_profiles WHERE company_id = 'c-v3'").use { c ->
+            assertTrue(c.moveToFirst())
+            assertEquals("TF1", c.getString(0))
+            assertEquals("INFORMATION_ENTERED", c.getString(1))
+        }
+        rawDb.query("SELECT summary FROM audit_logs WHERE company_id = 'c-v3'").use { c ->
+            assertTrue(c.moveToFirst())
+            assertEquals("Created in v3 schema", c.getString(0))
+        }
+
+        val expectedTables = listOf(
+            "chart_of_accounts",
+            "journal_entries",
+            "journal_lines",
+            "journal_sequences",
+            "journal_reversal_links",
+            "accounting_period_closures",
+            "accounting_audit_records",
+        )
+        expectedTables.forEach { table ->
+            rawDb.query("SELECT name FROM sqlite_master WHERE type='table' AND name=?", arrayOf(table)).use { c ->
+                assertTrue("Expected M3 table '$table' after MIGRATION_3_4", c.moveToFirst())
+            }
+        }
+        helper.close()
+    }
+
     private fun sampleCompanyEntity(
         id: String,
         code: String,

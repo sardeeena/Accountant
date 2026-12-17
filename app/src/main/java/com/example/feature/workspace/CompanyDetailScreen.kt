@@ -68,8 +68,12 @@ fun CompanyDetailScreen(
     onRestoreCompany: () -> Unit,
     onAttemptDelete: () -> Unit,
     onCreatePeriod: (AccountingPeriodDraft, onSuccess: () -> Unit) -> Unit,
-    onTogglePeriodStatus: (AccountingPeriod) -> Unit,
+    onClosePeriod: (AccountingPeriod, closingDateIso: String, notes: String?, onSuccess: () -> Unit) -> Unit,
+    onReopenPeriod: (AccountingPeriod, reason: String, onSuccess: () -> Unit) -> Unit,
     onSaveTaxProfile: (TaxProfileDraft) -> Unit,
+    onOpenChartOfAccounts: () -> Unit,
+    onOpenJournals: () -> Unit,
+    onOpenTrialBalance: () -> Unit,
     onClearFeedback: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -202,6 +206,9 @@ fun CompanyDetailScreen(
                             isActiveWorkspace = uiState.isActiveWorkspace,
                             onEditCompany = onEditCompany,
                             onSwitchToWorkspace = onSwitchToWorkspace,
+                            onOpenChartOfAccounts = onOpenChartOfAccounts,
+                            onOpenJournals = onOpenJournals,
+                            onOpenTrialBalance = onOpenTrialBalance,
                             onRequestArchive = { showArchiveConfirm = true },
                             onRequestRestore = { showRestoreConfirm = true },
                             onAttemptDelete = onAttemptDelete,
@@ -213,8 +220,10 @@ fun CompanyDetailScreen(
                         CompanyPeriodsSection(
                             isArchived = company.isArchived,
                             periods = uiState.periods,
+                            closures = uiState.periodClosures,
                             onAddPeriod = onCreatePeriod,
-                            onTogglePeriodStatus = onTogglePeriodStatus,
+                            onClosePeriod = onClosePeriod,
+                            onReopenPeriod = onReopenPeriod,
                         )
                     }
                 }
@@ -301,6 +310,9 @@ private fun CompanyProfileTabContent(
     isActiveWorkspace: Boolean,
     onEditCompany: () -> Unit,
     onSwitchToWorkspace: () -> Unit,
+    onOpenChartOfAccounts: () -> Unit,
+    onOpenJournals: () -> Unit,
+    onOpenTrialBalance: () -> Unit,
     onRequestArchive: () -> Unit,
     onRequestRestore: () -> Unit,
     onAttemptDelete: () -> Unit,
@@ -344,6 +356,40 @@ private fun CompanyProfileTabContent(
                     )
                     Spacer(modifier = Modifier.width(6.dp))
                     Text("Edit Profile")
+                }
+            }
+        }
+
+        LedgerCard(modifier = Modifier.fillMaxWidth()) {
+            Text("Accounting Books (M3)", style = MaterialTheme.typography.titleMedium)
+            Spacer(modifier = Modifier.height(8.dp))
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                OutlinedButton(
+                    onClick = onOpenChartOfAccounts,
+                    modifier = Modifier
+                        .weight(1f)
+                        .testTag("detail_open_coa_button"),
+                ) {
+                    Text("Accounts")
+                }
+                OutlinedButton(
+                    onClick = onOpenJournals,
+                    modifier = Modifier
+                        .weight(1f)
+                        .testTag("detail_open_journals_button"),
+                ) {
+                    Text("Journals")
+                }
+                OutlinedButton(
+                    onClick = onOpenTrialBalance,
+                    modifier = Modifier
+                        .weight(1f)
+                        .testTag("detail_open_tb_button"),
+                ) {
+                    Text("Trial Bal.")
                 }
             }
         }

@@ -8,8 +8,10 @@ import com.example.core.model.AccountingPeriod
 import com.example.core.model.AuditLog
 import com.example.core.model.CompanyWorkspace
 import com.example.core.model.OwnerProfile
+import com.example.data.AccountingReportService
 import com.example.data.AuditRepository
 import com.example.data.CompanyRepository
+import com.example.data.DashboardAccountingSummary
 import com.example.data.OwnerAuthRepository
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -28,6 +30,7 @@ data class DashboardUiState(
     val totalCompanyCount: Int = 0,
     val activeCompanyPeriods: List<AccountingPeriod> = emptyList(),
     val activeCompanyAuditLogs: List<AuditLog> = emptyList(),
+    val accountingSummary: DashboardAccountingSummary? = null,
     val auditEventCount: Int = 0,
     val latestIntegrityReport: DatabaseIntegrityReport? = null,
     val isCheckingIntegrity: Boolean = false,
@@ -38,6 +41,7 @@ class DashboardViewModel(
     private val authRepository: OwnerAuthRepository,
     private val companyRepository: CompanyRepository,
     private val auditRepository: AuditRepository,
+    private val reportService: AccountingReportService,
 ) : ViewModel() {
 
     private val integrityState = MutableStateFlow<DatabaseIntegrityReport?>(null)
@@ -51,6 +55,10 @@ class DashboardViewModel(
         if (id == null) flowOf(emptyList()) else auditRepository.observeCompanyLogs(id, limit = 5)
     }
 
+    private val accountingSummaryFlow = companyRepository.activeWorkspaceId.flatMapLatest { id ->
+        if (id == null) flowOf(null) else reportService.observeDashboardSummary(id)
+    }
+
     val uiState: StateFlow<DashboardUiState> = combine(
         authRepository.observeOwner(),
         companyRepository.activeWorkspace,
@@ -58,6 +66,7 @@ class DashboardViewModel(
         companyRepository.observeAllWorkspaces(),
         activePeriodsFlow,
         activeCompanyLogsFlow,
+        accountingSummaryFlow,
         auditRepository.observeTotalCount(),
         integrityState,
         checkingState,
@@ -73,9 +82,10 @@ class DashboardViewModel(
         val periods = values[4] as List<AccountingPeriod>
         @Suppress("UNCHECKED_CAST")
         val companyLogs = values[5] as List<AuditLog>
-        val totalAudit = values[6] as Int
-        val integrity = values[7] as DatabaseIntegrityReport?
-        val checking = values[8] as Boolean
+        val accountingSummary = values[6] as DashboardAccountingSummary?
+        val totalAudit = values[7] as Int
+        val integrity = values[8] as DatabaseIntegrityReport?
+        val checking = values[9] as Boolean
 
         DashboardUiState(
             owner = owner,
@@ -84,6 +94,7 @@ class DashboardViewModel(
             totalCompanyCount = allList.size,
             activeCompanyPeriods = periods,
             activeCompanyAuditLogs = companyLogs,
+            accountingSummary = accountingSummary,
             auditEventCount = totalAudit,
             latestIntegrityReport = integrity,
             isCheckingIntegrity = checking,
@@ -123,9 +134,10 @@ class DashboardViewModel(
         private val authRepository: OwnerAuthRepository,
         private val companyRepository: CompanyRepository,
         private val auditRepository: AuditRepository,
+        private val reportService: AccountingReportService,
     ) : ViewModelProvider.Factory {
         @Suppress("UNCHECKED_CAST")
         override fun <T : ViewModel> create(modelClass: Class<T>): T =
-            DashboardViewModel(authRepository, companyRepository, auditRepository) as T
+            DashboardViewModel(authRepository, companyRepository, auditRepository, reportService) as T
     }
 }

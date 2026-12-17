@@ -59,10 +59,14 @@ import com.example.core.model.VatRegistrationStatus
 fun CompanyPeriodsSection(
     isArchived: Boolean,
     periods: List<AccountingPeriod>,
+    closures: List<com.example.core.model.AccountingPeriodClosure>,
     onAddPeriod: (AccountingPeriodDraft, onSuccess: () -> Unit) -> Unit,
-    onTogglePeriodStatus: (AccountingPeriod) -> Unit,
+    onClosePeriod: (AccountingPeriod, closingDateIso: String, notes: String?, onSuccess: () -> Unit) -> Unit,
+    onReopenPeriod: (AccountingPeriod, reason: String, onSuccess: () -> Unit) -> Unit,
 ) {
     var showAddDialog by remember { mutableStateOf(false) }
+    var closingTarget by remember { mutableStateOf<AccountingPeriod?>(null) }
+    var reopeningTarget by remember { mutableStateOf<AccountingPeriod?>(null) }
 
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Surface(
@@ -82,7 +86,7 @@ fun CompanyPeriodsSection(
                     modifier = Modifier.size(18.dp),
                 )
                 Text(
-                    text = "Period Configuration (M2): Defines fiscal periods and prevents overlapping dates. Actual journal posting and accounting book closing lock rules activate in M3.",
+                    text = "Period Controls (M3): Closing a period validates zero unresolved drafts and balanced posted entries, blocking further postings or reversals until explicitly reopened with a documented reason.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onPrimaryContainer,
                 )
@@ -116,6 +120,7 @@ fun CompanyPeriodsSection(
             periods.forEach { period ->
                 val startStr = CalendarDay(period.startDateEpochDay).formatIso()
                 val endStr = CalendarDay(period.endDateEpochDay).formatIso()
+                val latestClosure = closures.firstOrNull { it.accountingPeriodId == period.id }
                 LedgerCard(modifier = Modifier.fillMaxWidth()) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -150,19 +155,33 @@ fun CompanyPeriodsSection(
                             color = AccountantTheme.colors.textSecondary,
                         )
                     }
+                    latestClosure?.let { closure ->
+                        Spacer(modifier = Modifier.height(6.dp))
+                        Text(
+                            text = "Last ${closure.action.displayName.lowercase()} (${CalendarDay(closure.closingDateEpochDay).formatIso()})${closure.reason?.let { " — $it" }.orEmpty()}",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = AccountantTheme.colors.textMuted,
+                        )
+                    }
                     if (!isArchived) {
                         Spacer(modifier = Modifier.height(10.dp))
                         OutlinedButton(
-                            onClick = { onTogglePeriodStatus(period) },
+                            onClick = {
+                                if (period.status == AccountingPeriodStatus.OPEN) {
+                                    closingTarget = period
+                                } else {
+                                    reopeningTarget = period
+                                }
+                            },
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .testTag("toggle_period_${period.periodName}"),
                         ) {
                             Text(
                                 if (period.status == AccountingPeriodStatus.OPEN) {
-                                    "Mark Configuration Closed"
+                                    "Close Accounting Period"
                                 } else {
-                                    "Reopen Configuration"
+                                    "Reopen Period (Owner)"
                                 },
                             )
                         }
@@ -177,6 +196,94 @@ fun CompanyPeriodsSection(
             onDismiss = { showAddDialog = false },
             onSubmit = { draft ->
                 onAddPeriod(draft) { showAddDialog = false }
+            },
+        )
+    }
+
+    closingTarget?.let { period ->
+        var closingDateIso by remember(period) {
+            mutableStateOf(CalendarDay(period.endDateEpochDay).formatIso())
+        }
+        var notes by remember(period) { mutableStateOf("") }
+        AlertDialog(
+            onDismissRequest = { closingTarget = null },
+            title = { Text("Close ${period.periodName}?") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(
+                        text = "Verifies zero unresolved drafts and balanced posted journals before locking this period against new postings or reversals.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = AccountantTheme.colors.textSecondary,
+                    )
+                    OutlinedTextField(
+                        value = closingDateIso,
+                        onValueChange = { closingDateIso = it },
+                        label = { Text("Closing Date (YYYY-MM-DD) *") },
+                        singleLine = true,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .testTag("period_close_date_input"),
+                    )
+                    OutlinedTextField(
+                        value = notes,
+                        onValueChange = { notes = it },
+                        label = { Text("Closing Note (optional)") },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                }
+            },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        onClosePeriod(period, closingDateIso, notes) { closingTarget = null }
+                    },
+                    modifier = Modifier.testTag("confirm_close_period_button"),
+                ) {
+                    Text("Close Period")
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { closingTarget = null }) { Text("Cancel") }
+            },
+        )
+    }
+
+    reopeningTarget?.let { period ->
+        var reason by remember(period) { mutableStateOf("") }
+        AlertDialog(
+            onDismissRequest = { reopeningTarget = null },
+            title = { Text("Reopen ${period.periodName}?") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(
+                        text = "Reopening a closed period is audited and allows new entries or reversals in '${period.periodName}'. Document the owner justification below.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = AccountantTheme.colors.textSecondary,
+                    )
+                    OutlinedTextField(
+                        value = reason,
+                        onValueChange = { reason = it },
+                        label = { Text("Reason for Reopening *") },
+                        minLines = 2,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .testTag("period_reopen_reason_input"),
+                    )
+                }
+            },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        onReopenPeriod(period, reason) { reopeningTarget = null }
+                    },
+                    modifier = Modifier.testTag("confirm_reopen_period_button"),
+                ) {
+                    Text("Reopen Period")
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { reopeningTarget = null }) { Text("Cancel") }
             },
         )
     }

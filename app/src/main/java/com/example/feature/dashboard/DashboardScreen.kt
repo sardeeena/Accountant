@@ -57,6 +57,8 @@ import com.example.core.design.SectionHeader
 import com.example.core.design.StatusBadge
 import com.example.core.model.CompanyWorkspace
 import com.example.core.model.TaxProfileVerificationStatus
+import com.example.feature.accounting.AccountingFormatters
+import java.math.BigDecimal
 
 private data class IndicatorDependencyInfo(
     val title: String,
@@ -70,6 +72,7 @@ private data class IndicatorDependencyInfo(
 fun DashboardScreen(
     uiState: DashboardUiState,
     onNavigateToWorkspaces: () -> Unit,
+    onNavigateToAccounting: () -> Unit,
     onCreateCompany: () -> Unit,
     onOpenWorkspaceDetail: (String) -> Unit,
     onOpenWorkspaceSwitcher: () -> Unit,
@@ -96,6 +99,7 @@ fun DashboardScreen(
                         workspace = active,
                         periodCount = uiState.activeCompanyPeriods.size,
                         onOpenDetail = { onOpenWorkspaceDetail(active.company.id) },
+                        onOpenAccounting = onNavigateToAccounting,
                         onSwitchWorkspace = onOpenWorkspaceSwitcher,
                     )
                 } else {
@@ -165,9 +169,19 @@ fun DashboardScreen(
             }
 
             item {
+                val summary = uiState.accountingSummary
+                val hasPosted = summary?.hasPostedEntries == true
                 SectionHeader(
-                    title = "Financial Metrics (Unavailable Until M3–M4)",
-                    subtitle = "No sample or fabricated balances are displayed; ledgers activate in M3",
+                    title = if (hasPosted) {
+                        "Ledger Summary (Derived From Posted Journals)"
+                    } else {
+                        "Financial Metrics (Awaiting Posted Journals)"
+                    },
+                    subtitle = if (hasPosted) {
+                        "Calculated deterministically from ${summary?.postedEntryCount ?: 0} posted journal(s); drafts excluded"
+                    } else {
+                        "No sample or fabricated balances are displayed; post a journal in Accounting to activate"
+                    },
                     trailing = {
                         OutlinedButton(onClick = onNavigateToModules) {
                             Text("Modules")
@@ -177,33 +191,61 @@ fun DashboardScreen(
             }
 
             item {
+                val summary = uiState.accountingSummary
+                val hasPosted = summary?.hasPostedEntries == true
+                val curr = summary?.baseCurrencyCode ?: "EGP"
+                val prec = summary?.decimalPrecision ?: 2
+
+                val revText = if (hasPosted && summary?.totalRevenue != null) {
+                    AccountingFormatters.formatMoney(summary.totalRevenue, curr, prec)
+                } else {
+                    "—"
+                }
+                val revStatus = if (hasPosted && summary?.totalExpenses != null) {
+                    "Exp ${AccountingFormatters.formatMoney(summary.totalExpenses, curr, prec)}"
+                } else {
+                    "No posted entries"
+                }
+                val profitText = if (hasPosted && summary?.netProfit != null) {
+                    AccountingFormatters.formatMoney(summary.netProfit, curr, prec)
+                } else {
+                    "—"
+                }
+                val profitStatus = if (hasPosted) "From posted journals" else "Requires posted entries"
+                val cashText = if (hasPosted && summary?.cashAndBankBalance != null) {
+                    AccountingFormatters.formatMoney(summary.cashAndBankBalance, curr, prec)
+                } else {
+                    "—"
+                }
+                val cashStatus = if (hasPosted) "Cash & bank accounts" else "No posted cash lines"
+
                 val indicators = remember {
                     listOf(
                         IndicatorDependencyInfo(
                             title = "Revenue & Expenses",
-                            milestone = "M3 Ledger",
+                            milestone = "M3 Ledger (Active)",
                             explanation = "Derived exclusively from posted double-entry revenue and expense journal lines.",
                             prerequisites = listOf(
                                 "Active client workspace (M2 — Ready)",
-                                "Egyptian Chart of Accounts (M3)",
-                                "Posted balanced journal entries (M3)",
+                                "Chart of Accounts (M3 — Ready)",
+                                "Posted balanced journal entries (M3 — Ready)",
                             ),
                         ),
                         IndicatorDependencyInfo(
                             title = "Net Profit",
-                            milestone = "M3 Ledger",
-                            explanation = "Calculated deterministically using BigDecimal arithmetic across closed and open period postings.",
+                            milestone = "M3 Ledger (Active)",
+                            explanation = "Calculated deterministically using BigDecimal arithmetic across posted and reversed ledger entries.",
                             prerequisites = listOf(
-                                "Posted income & expense ledger accounts (M3)",
+                                "Posted income & expense ledger accounts (M3 — Ready)",
                                 "Accounting vs taxable profit separation (M6)",
                             ),
                         ),
                         IndicatorDependencyInfo(
                             title = "Cash & Bank Balances",
-                            milestone = "M4 Banking",
-                            explanation = "Aggregates reconciled bank accounts and petty cash ledgers per isolated company.",
+                            milestone = "M3 Ledger / M4 Banking",
+                            explanation = "Shows posted cash & bank account balances from M3; bank statement import and reconciliation arrive in M4.",
                             prerequisites = listOf(
-                                "Bank & cash account setup (M4)",
+                                "Posted cash & bank journal lines (M3 — Ready)",
                                 "Statement import & reconciliation (M4)",
                             ),
                         ),
@@ -226,10 +268,11 @@ fun DashboardScreen(
                     ) {
                         MetricPlaceholderCard(
                             title = "Revenue & Expenses",
-                            valueText = "—",
-                            statusText = "No posted entries",
+                            valueText = revText,
+                            statusText = revStatus,
                             icon = Icons.Outlined.Insights,
-                            badgeText = "M3 Ledger",
+                            badgeText = if (hasPosted) "Live M3" else "M3 Ledger",
+                            badgeTone = if (hasPosted) BadgeTone.Success else BadgeTone.Neutral,
                             onClick = { selectedIndicator = indicators[0] },
                             modifier = Modifier
                                 .weight(1f)
@@ -237,10 +280,11 @@ fun DashboardScreen(
                         )
                         MetricPlaceholderCard(
                             title = "Net Profit",
-                            valueText = "—",
-                            statusText = "Requires ledger",
+                            valueText = profitText,
+                            statusText = profitStatus,
                             icon = Icons.Outlined.AccountBalanceWallet,
-                            badgeText = "M3 Ledger",
+                            badgeText = if (hasPosted) "Live M3" else "M3 Ledger",
+                            badgeTone = if (hasPosted) BadgeTone.Success else BadgeTone.Neutral,
                             onClick = { selectedIndicator = indicators[1] },
                             modifier = Modifier
                                 .weight(1f)
@@ -248,10 +292,11 @@ fun DashboardScreen(
                         )
                         MetricPlaceholderCard(
                             title = "Cash & Bank",
-                            valueText = "—",
-                            statusText = "No accounts linked",
+                            valueText = cashText,
+                            statusText = cashStatus,
                             icon = Icons.Outlined.AccountBalance,
-                            badgeText = "M4 Banking",
+                            badgeText = if (hasPosted) "Ledger M3" else "M4 Banking",
+                            badgeTone = if (hasPosted) BadgeTone.Primary else BadgeTone.Neutral,
                             onClick = { selectedIndicator = indicators[2] },
                             modifier = Modifier
                                 .weight(1f)
@@ -277,10 +322,11 @@ fun DashboardScreen(
                         ) {
                             MetricPlaceholderCard(
                                 title = "Revenue & Expenses",
-                                valueText = "—",
-                                statusText = "No posted entries",
+                                valueText = revText,
+                                statusText = revStatus,
                                 icon = Icons.Outlined.Insights,
-                                badgeText = "M3 Ledger",
+                                badgeText = if (hasPosted) "Live M3" else "M3 Ledger",
+                                badgeTone = if (hasPosted) BadgeTone.Success else BadgeTone.Neutral,
                                 onClick = { selectedIndicator = indicators[0] },
                                 modifier = Modifier
                                     .weight(1f)
@@ -288,10 +334,11 @@ fun DashboardScreen(
                             )
                             MetricPlaceholderCard(
                                 title = "Net Profit",
-                                valueText = "—",
-                                statusText = "Requires ledger",
+                                valueText = profitText,
+                                statusText = profitStatus,
                                 icon = Icons.Outlined.AccountBalanceWallet,
-                                badgeText = "M3 Ledger",
+                                badgeText = if (hasPosted) "Live M3" else "M3 Ledger",
+                                badgeTone = if (hasPosted) BadgeTone.Success else BadgeTone.Neutral,
                                 onClick = { selectedIndicator = indicators[1] },
                                 modifier = Modifier
                                     .weight(1f)
@@ -304,10 +351,11 @@ fun DashboardScreen(
                         ) {
                             MetricPlaceholderCard(
                                 title = "Cash & Bank",
-                                valueText = "—",
-                                statusText = "No accounts linked",
+                                valueText = cashText,
+                                statusText = cashStatus,
                                 icon = Icons.Outlined.AccountBalance,
-                                badgeText = "M4 Banking",
+                                badgeText = if (hasPosted) "Ledger M3" else "M4 Banking",
+                                badgeTone = if (hasPosted) BadgeTone.Primary else BadgeTone.Neutral,
                                 onClick = { selectedIndicator = indicators[2] },
                                 modifier = Modifier
                                     .weight(1f)
@@ -424,6 +472,7 @@ private fun ActiveWorkspaceOverviewCard(
     workspace: CompanyWorkspace,
     periodCount: Int,
     onOpenDetail: () -> Unit,
+    onOpenAccounting: () -> Unit,
     onSwitchWorkspace: () -> Unit,
 ) {
     val c = workspace.company
@@ -493,29 +542,33 @@ private fun ActiveWorkspaceOverviewCard(
         Spacer(modifier = Modifier.height(14.dp))
         Row(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             Button(
+                onClick = onOpenAccounting,
+                modifier = Modifier
+                    .weight(1f)
+                    .testTag("dashboard_open_accounting_button"),
+            ) {
+                Text("Accounting")
+            }
+            OutlinedButton(
                 onClick = onOpenDetail,
                 modifier = Modifier
                     .weight(1f)
                     .testTag("dashboard_manage_company_button"),
             ) {
-                Text("Company Workspace")
+                Text("Workspace")
             }
             OutlinedButton(
                 onClick = onSwitchWorkspace,
-                modifier = Modifier
-                    .weight(1f)
-                    .testTag("dashboard_switch_workspace_button"),
+                modifier = Modifier.testTag("dashboard_switch_workspace_button"),
             ) {
                 Icon(
                     imageVector = Icons.Outlined.SwapHoriz,
-                    contentDescription = null,
+                    contentDescription = "Switch Workspace",
                     modifier = Modifier.size(18.dp),
                 )
-                Spacer(modifier = Modifier.width(6.dp))
-                Text("Switch")
             }
         }
     }
@@ -658,7 +711,7 @@ private fun DatabaseHealthCard(
             )
         }
         Spacer(modifier = Modifier.height(12.dp))
-        DiagnosticRow("Room Schema Version", "v${report?.schemaVersion ?: 3}")
+        DiagnosticRow("Room Schema Version", "v${report?.schemaVersion ?: 4}")
         DiagnosticRow("SQLite PRAGMA Integrity", report?.integrityCheckResult ?: "pending")
         DiagnosticRow("Foreign Key Violations", "${report?.foreignKeyViolations ?: 0}")
         DiagnosticRow("Recorded Audit Events", "${uiState.auditEventCount}")

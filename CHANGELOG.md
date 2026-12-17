@@ -1,5 +1,14 @@
 # Changelog — Accountant Pro
 
+## [0.3.0-m3] - 2026-12-17 (Milestone M3: Double-Entry Accounting Engine)
+### Added
+- Room schema upgrade to **v4** (`AccountantDatabase.CURRENT_VERSION = 4`) with non-destructive `MIGRATION_3_4`, exported `4.json`, and 7 new accounting tables: `chart_of_accounts`, `journal_entries`, `journal_lines`, `journal_sequences`, `journal_reversal_links`, `accounting_period_closures`, and `accounting_audit_records`.
+- Per-company `ChartOfAccountsRepository` with idempotent 27-account EAS starter initialization (including contra-asset `1220` Accumulated Depreciation `CREDIT`), parent/child hierarchy & cycle validation, and journal/balance delete & deactivation guards.
+- Authoritative `AccountingPostingEngine` (`Mutex` + `database.withTransaction`) and `JournalRepository` implementing balanced `BigDecimal` draft validation, atomic per-company sequential numbering (`JE-000001`), immutable `POSTED` entries, 1:1 traceable reversals (`REVERSED` + `journal_reversal_links`), and audited period closing/reopening (`closePeriod` / `reopenPeriod`).
+- Deterministic `AccountingReportService` generating General Ledger (opening/movement/closing/running balances, pagination, draft exclusion), hierarchical Trial Balance (reconciled without double-counting parent rows), and live non-fabricated Dashboard metrics when posted journals exist (`"—"` when zero posted entries).
+- Accounting Hub navigation tab & screens (`AccountingHubScreen`, `ChartOfAccountsScreen`, `JournalListScreen`, `JournalEditorScreen`, `JournalDetailScreen`, `GeneralLedgerScreen`, `TrialBalanceScreen`), plus M3 period close/reopen integration in `CompanyDetailScreen`.
+- Added `ChartOfAccountsTest`, `JournalPostingAndReversalTest`, `AccountingReportsAndPeriodTest`, `MIGRATION_3_4` test in `AccountantDatabaseTest`, and M3 E2E Compose UI test in `AccountantProUiTest` (39/39 passing).
+
 ## [0.2.0-m2] - 2026-12-17 (Milestone M2: Multi-Company Management)
 ### Added
 - Room schema upgrade to **v3** (`AccountantDatabase.CURRENT_VERSION = 3`) with non-destructive `MIGRATION_2_3`, exported `3.json`, `accounting_periods`, `tax_profiles`, and extended `companies` metadata (`display_name`, VAT number, activity, address, contact info, financial year end date, notes, `archived_at_epoch_millis`).

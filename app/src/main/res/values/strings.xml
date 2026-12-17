@@ -5,8 +5,9 @@
     <!-- Navigation -->
     <string name="nav_overview">Overview</string>
     <string name="nav_workspaces">Workspaces</string>
+    <string name="nav_accounting">Accounting</string>
     <string name="nav_modules">Modules</string>
-    <string name="nav_security">Office &amp; Security</string>
+    <string name="nav_security">Security</string>
 
     <!-- Auth -->
     <string name="auth_setup_title">Initialize Accountant Office</string>

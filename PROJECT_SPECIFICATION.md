@@ -27,8 +27,16 @@
 6. Company-scoped Egyptian Tax Profile configuration (`tax_profiles` tracking VAT status, taxpayer & income tax classification, payroll/withholding/e-Invoice/e-Receipt applicability, TRN/VAT/tax-office/file metadata, and explicit `verification_status` without inventing tax calculations).
 7. Room schema upgrade to version `3` via non-destructive `MIGRATION_2_3`, preserving M1 owner, company, settings, and audit records.
 
+### Milestone M3 — Double-Entry Accounting Engine
+1. Room schema upgrade to version `4` via non-destructive `MIGRATION_3_4` (`chart_of_accounts`, `journal_entries`, `journal_lines`, `journal_sequences`, `journal_reversal_links`, `accounting_period_closures`, `accounting_audit_records`), preserving all M1–M2 records and exporting `4.json`.
+2. Per-company hierarchical Chart of Accounts (`ChartOfAccountsRepository`) with 27-account Egyptian Accounting Standards starter template initialization (including contra-asset Accumulated Depreciation `1220` with `CREDIT` normal balance), custom account CRUD, cycle/parent-type checks, and delete/deactivation guards.
+3. Draft journal management (`JournalRepository`) with multi-line editor, line add/remove, exact `BigDecimal` base conversion (`debitAmount * exchangeRate` rounded `HALF_UP`), and strict balance/period/account validation (`AccountingValidator`).
+4. Authoritative transactional posting engine (`AccountingPostingEngine`) serialized by `Mutex` + SQLite `withTransaction`, assigning sequential per-company entry numbers (`JE-000001`), enforcing immutable `POSTED` entries, and creating traceable one-to-one reversal entries (`REVERSED` status + `journal_reversal_links`).
+5. Deterministic General Ledger and Trial Balance reporting (`AccountingReportService`) excluding drafts, computing opening/period movement/closing/running balances, reconciling total debits and credits, and computing non-fabricated Dashboard Revenue/Expenses/Net Profit/Cash & Bank summaries from posted ledger lines.
+6. Audited accounting period closing and owner reopening controls (`closePeriod` / `reopenPeriod` with unresolved-draft check, balance verification, documented reopen reason, and closure history).
+7. Dedicated Accounting Hub tab and screens (`AccountingHubScreen`, `ChartOfAccountsScreen`, `JournalListScreen`, `JournalEditorScreen`, `JournalDetailScreen`, `GeneralLedgerScreen`, `TrialBalanceScreen`).
+
 ## 3. Planned Milestones (Not Yet Implemented)
-- **M3:** Chart of accounts, double-entry journals, general ledger, trial balance, accounting period book closing & locks, reversals.
 - **M4:** Customers, suppliers, invoicing, purchases, expenses, banking, reconciliation.
 - **M5:** Excel & Office Center (XLSX/CSV/PDF/DOCX import/export).
 - **M6:** Egyptian Tax Engine & ETA e-Invoice/e-Receipt architecture.
